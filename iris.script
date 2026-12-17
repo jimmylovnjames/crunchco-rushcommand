@@ -1,0 +1,20 @@
+zn "%SYS"
+Do ##class(Security.Users).UnExpireUserPasswords("*")
+
+// Create /api/rushcommand REST & Dashboard web application in SC namespace
+Set props("NameSpace") = "SC"
+Set props("DispatchClass") = "HolidayRush.REST.Dispatch"
+Set props("AutheEnabled") = 64
+Set props("MatchRoles") = ":%All"
+Set props("IsNameSpaceDefault") = 0
+Set props("Enabled") = 1
+If ##class(Security.Applications).Exists("/api/rushcommand") {
+    Do ##class(Security.Applications).Modify("/api/rushcommand", .props)
+} Else {
+    Do ##class(Security.Applications).Create("/api/rushcommand", .props)
+}
+
+zn "SC"
+Do $System.OBJ.ImportDir("/opt/rushcommand/src", "*.cls", "ck", .errors, 1)
+Do ##class(HolidayRush.Analytics.Setup).RegisterKPIs()
+Halt

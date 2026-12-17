@@ -1,0 +1,10 @@
+# Runtime & durable volumes
+external/
+webgateway/durable/
+dataset/
+custom-dataset/
+*.log
+__pycache__/
+*.pyc
+.DS_Store
+.env

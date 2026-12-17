@@ -1,0 +1,211 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "CrunchCo RushCommand API (InterSystems SCO)",
+    "version": "1.0.0",
+    "description": "Monday-morning warehouse command center REST API on InterSystems Supply Chain Orchestrator: Supplier OTIF KPI, FEFO Next-Expiring Lot API, Humidity Alerts & SCO Issue Management, Late Sales Orders, and Revenue Analytics."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:52773/api/rushcommand",
+      "description": "InterSystems SCO Community Edition (Docker)"
+    },
+    {
+      "url": "http://localhost:8090/api/rushcommand",
+      "description": "Local Python Verification Preview Server"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health check",
+        "responses": {
+          "200": {
+            "description": "Service health and snapshot date"
+          }
+        }
+      }
+    },
+    "/overview": {
+      "get": {
+        "summary": "Sam's Monday-morning executive overview & priorities",
+        "responses": {
+          "200": {
+            "description": "Combined KPIs and prioritized action cards"
+          }
+        }
+      }
+    },
+    "/suppliers/kpi": {
+      "get": {
+        "summary": "Supplier On-Time Delivery (OTIF) KPI",
+        "responses": {
+          "200": {
+            "description": "On-time delivery rate, late counts, avg late days, and PO exposure per supplier"
+          }
+        }
+      }
+    },
+    "/lots/next-expiring/{itemId}": {
+      "get": {
+        "summary": "FEFO Next-Expiring Lot API",
+        "description": "Returns the oldest in-stock lot for itemId whose expiration date is at least minShelfDays (default 21 days / 3 weeks) after the snapshot date (2026-12-11), skipping expired and unshippable lots.",
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "PART001"
+            }
+          },
+          {
+            "name": "minShelfDays",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 21
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Next shippable lot, all eligible lots, and skipped lots with reasons"
+          }
+        }
+      }
+    },
+    "/lots/expiry-summary": {
+      "get": {
+        "summary": "Warehouse inventory expiration breakdown",
+        "responses": {
+          "200": {
+            "description": "Unit and lot counts by expiry bucket and product"
+          }
+        }
+      }
+    },
+    "/humidity/status": {
+      "get": {
+        "summary": "Warehouse microclimate zone humidity status & 24h trends",
+        "responses": {
+          "200": {
+            "description": "Current RH%, thresholds, dew point, and at-risk lots per zone"
+          }
+        }
+      }
+    },
+    "/humidity/ingest": {
+      "post": {
+        "summary": "Ingest external weather feed and open SCO humidity issues",
+        "parameters": [
+          {
+            "name": "mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "storm",
+                "dry",
+                "live_with_fallback"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ingested readings and created/updated SCO issues"
+          }
+        }
+      }
+    },
+    "/humidity/alerts": {
+      "get": {
+        "summary": "List humidity issues from SCO Issue Management",
+        "responses": {
+          "200": {
+            "description": "Open and closed humidity issues"
+          }
+        }
+      }
+    },
+    "/humidity/alerts/{uid}/ack": {
+      "post": {
+        "summary": "Acknowledge and close an SCO humidity issue",
+        "parameters": [
+          {
+            "name": "uid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "comment": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Issue closure confirmation"
+          }
+        }
+      }
+    },
+    "/orders/late": {
+      "get": {
+        "summary": "Late sales orders",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Late sales order counts, value at risk, and top orders"
+          }
+        }
+      }
+    },
+    "/revenue/by-product": {
+      "get": {
+        "summary": "Total revenue and units ordered by product",
+        "responses": {
+          "200": {
+            "description": "Product revenue breakdown"
+          }
+        }
+      }
+    },
+    "/setup/bootstrap": {
+      "post": {
+        "summary": "Idempotent bootstrap: load CrunchCo + custom dataset, build cubes, ingest humidity",
+        "responses": {
+          "200": {
+            "description": "Bootstrap summary"
+          }
+        }
+      }
+    }
+  }
+}

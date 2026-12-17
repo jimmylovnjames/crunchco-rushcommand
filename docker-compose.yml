@@ -1,0 +1,57 @@
+services:
+  sco:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: crunchco-rushcommand-sco:latest
+    hostname: sco
+    container_name: rushcommand-sco
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "1972:1972"
+    volumes:
+      - ./external:/external
+      - ./dataset:/opt/rushcommand/dataset:ro
+      - ./custom-dataset:/opt/rushcommand/custom-dataset:ro
+    environment:
+      - ISC_DATA_DIRECTORY=/external/dur
+      - RUSHCOMMAND_WEATHER_URL=http://weather-feed:8085/weather/harrisburg
+      - RUSHCOMMAND_SNAPSHOT_DATE=2026-12-11
+      - RUSHCOMMAND_DATA_DIR=/opt/rushcommand/dataset
+      - RUSHCOMMAND_CUSTOM_DATA_DIR=/opt/rushcommand/custom-dataset
+    depends_on:
+      - weather-feed
+
+  webgateway:
+    image: containers.intersystems.com/intersystems/webgateway:2026.1
+    init: true
+    container_name: rushcommand-webgateway
+    hostname: webgateway
+    ports:
+      - "52773:80"
+    environment:
+      - ISC_DATA_DIRECTORY=/webgateway-shared/durable
+      - ISC_CSP_CONF_FILE=/webgateway-shared/CSP.conf
+      - ISC_CSP_INI_FILE=/webgateway-shared/CSP.ini
+    volumes:
+      - type: bind
+        source: ./webgateway
+        target: /webgateway-shared
+    depends_on:
+      - sco
+
+  weather-feed:
+    build:
+      context: ./weather-feed
+      dockerfile: Dockerfile
+    image: crunchco-weather-feed:latest
+    container_name: rushcommand-weather-feed
+    hostname: weather-feed
+    ports:
+      - "8085:8085"
+    environment:
+      - WEATHER_MODE=live_with_fallback
+      - WAREHOUSE_LAT=40.264070
+      - WAREHOUSE_LON=-76.795410
+      - SNAPSHOT_DATE=2026-12-11

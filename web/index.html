@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CrunchCo RushCommand | InterSystems SCO Command Center</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --surface: #111a2e;
+    --surface-2: #17233d;
+    --border: #253456;
+    --text: #e6edf7;
+    --muted: #93a4c3;
+    --accent: #38bdf8;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --purple: #a78bfa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    padding: 20px;
+  }
+  .container { max-width: 1400px; margin: 0 auto; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 20px;
+  }
+  .brand h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+  .brand p { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    padding: 8px 14px; border-radius: 8px; font-size: 0.84rem; font-weight: 600;
+    cursor: pointer; text-decoration: none; transition: all 0.15s;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-primary { background: #0284c7; border-color: #0284c7; color: #fff; }
+  .btn-primary:hover { background: #0369a1; color: #fff; }
+  .btn-warn { background: #b45309; border-color: #b45309; color: #fff; }
+  .btn-warn:hover { background: #92400e; color: #fff; }
+  .btn-sm { padding: 4px 10px; font-size: 0.78rem; }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.03em;
+  }
+  .b-red { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+  .b-amber { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
+  .b-green { background: rgba(34,197,94,0.18); color: #86efac; border: 1px solid rgba(34,197,94,0.4); }
+  .b-blue { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.4); }
+
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px; margin-bottom: 20px;
+  }
+  .kpi-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+  }
+  .kpi-label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .kpi-value { font-size: 1.75rem; font-weight: 700; margin-top: 6px; }
+  .kpi-sub { color: var(--muted); font-size: 0.8rem; margin-top: 4px; }
+
+  .priority-bar {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px; margin-bottom: 20px;
+  }
+  .priority-card {
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);
+    border: 1px solid var(--border); border-left: 4px solid var(--accent);
+    border-radius: 10px; padding: 14px;
+  }
+  .priority-card.p-HUMIDITY { border-left-color: var(--red); }
+  .priority-card.p-SUPPLIER { border-left-color: var(--amber); }
+  .priority-card.p-EXPIRY { border-left-color: var(--purple); }
+  .priority-card h3 { font-size: 0.92rem; margin-top: 4px; }
+  .priority-card p { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; margin-bottom: 20px; }
+  @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px; margin-bottom: 20px;
+  }
+  .grid-2 .panel { margin-bottom: 0; }
+  .panel-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; margin-bottom: 14px;
+  }
+  .panel-head h2 { font-size: 1.05rem; font-weight: 700; }
+  .panel-head span { font-size: 0.8rem; color: var(--muted); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th {
+    text-align: left; color: var(--muted); font-weight: 600; font-size: 0.75rem;
+    text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 8px 10px; border-bottom: 1px solid var(--border);
+  }
+  td { padding: 9px 10px; border-bottom: 1px solid rgba(37,52,86,0.55); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+
+  .bar-wrap { background: #0a1020; border-radius: 999px; height: 9px; width: 110px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 8px; }
+  .bar-fill { height: 100%; border-radius: 999px; }
+
+  .picker-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+  select, input[type="number"] {
+    background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 10px; font-size: 0.85rem;
+  }
+  .lot-hero {
+    background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.35);
+    border-radius: 10px; padding: 14px; margin-bottom: 12px;
+  }
+  .lot-hero.none { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.35); }
+  .lot-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 8px; font-size: 0.82rem; }
+  .lot-meta div strong { display: block; color: var(--muted); font-size: 0.72rem; text-transform: uppercase; }
+
+  .zone-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .zone-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 13px; }
+  .zone-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .zone-rh { font-size: 1.45rem; font-weight: 700; margin: 4px 0; }
+  .gauge { position: relative; height: 8px; background: #0a1020; border-radius: 999px; margin: 8px 0; overflow: hidden; }
+  .gauge-fill { height: 100%; border-radius: 999px; }
+
+  .alert-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; margin-bottom: 8px; font-size: 0.84rem;
+  }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; background: #0284c7; color: #fff;
+    padding: 10px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+    display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 99;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      <h1>CrunchCo RushCommand</h1>
+      <p id="warehouseSub">InterSystems Supply Chain Orchestrator &middot; Snapshot Date: 2026-12-11 (Harrisburg, PA)</p>
+    </div>
+    <div class="actions">
+      <button class="btn btn-warn" onclick="ingestHumidity('storm')">Ingest Storm Weather</button>
+      <button class="btn" onclick="ingestHumidity('dry')">Test Dry Weather</button>
+      <button class="btn btn-primary" onclick="loadAll()">Refresh All</button>
+      <a class="btn" id="openapiLink" href="openapi.json" target="_blank">OpenAPI Spec</a>
+    </div>
+  </header>
+
+  <section class="priority-bar" id="priorityBar"></section>
+  <section class="kpi-grid" id="kpiGrid"></section>
+
+  <!-- Task 1: Supplier OTIF KPI -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>1. Supplier On-Time Delivery KPI (OTIF)</h2>
+      <span id="supSummary">Loading SC_Data.SupplyShipment &amp; PurchaseOrder...</span>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Supplier</th>
+            <th>Type</th>
+            <th>On-Time Rate</th>
+            <th>Delivered / Late</th>
+            <th>Avg Late Days</th>
+            <th>In Transit</th>
+            <th>PO Exposure</th>
+            <th>Risk</th>
+            <th>Recommended Monday Action</th>
+          </tr>
+        </thead>
+        <tbody id="supTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Task 2: FEFO Next-Expiring Lot API + Expiry Summary -->
+  <div class="grid-2">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>2. FEFO Next-Expiring Lot Picker</h2>
+        <span>Skips expired &amp; &lt;3 week lots</span>
+      </div>
+      <div class="picker-controls">
+        <label for="itemSelect" style="font-size:0.82rem;color:var(--muted);">Item:</label>
+        <select id="itemSelect" onchange="loadNextLot()"></select>
+        <label for="minDaysInput" style="font-size:0.82rem;color:var(--muted);">Min shelf days:</label>
+        <input id="minDaysInput" type="number" value="21" min="1" max="180" style="width:74px;" onchange="loadNextLot()"/>
+        <button class="btn btn-sm btn-primary" onclick="loadNextLot()">Find Next Lot</button>
+      </div>
+      <div id="nextLotResult"></div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Skipped Lot</th><th>Qty</th><th>Expiration</th><th>Zone / Rack</th><th>Reason</th></tr></thead>
+          <tbody id="skippedLotsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Warehouse Inventory Expiry Breakdown</h2>
+        <span id="expiryCutoff">Cutoff: 2027-01-01</span>
+      </div>
+      <div id="expiryBuckets" style="margin-bottom:14px;"></div>
+      <h3 style="font-size:0.85rem;color:var(--muted);margin-bottom:8px;">Top Products by Unshippable Units (&lt;3 weeks)</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Product</th><th>Unshippable</th><th>Shippable</th><th>Lots</th></tr></thead>
+          <tbody id="expiryProductsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Task 3: Humidity Alerts & Zone Microclimate -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>3. Warehouse Microclimate &amp; SCO Humidity Alerts</h2>
+      <span id="humMeta">Harrisburg, PA (40.2641, -76.7954) &middot; Custom Extension Dataset</span>
+    </div>
+    <div class="zone-grid" id="zoneGrid"></div>
+    <h3 style="font-size:0.85rem;color:var(--muted);margin:10px 0 8px;">Active SCO Humidity Issues</h3>
+    <div id="alertsFeed"></div>
+  </section>
+
+  <!-- Task 4: Late Sales Orders & Revenue by Product -->
+  <div class="grid-2">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>4a. Late Sales Orders</h2>
+        <span id="lateSoSummary"></span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Order</th><th>Customer</th><th>Status</th><th>Req &rarr; Comm</th><th>Days Late</th><th>Value</th></tr></thead>
+          <tbody id="lateSoBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>4b. Total Revenue by Product</h2>
+        <span id="revSummary"></span>
+      </div>
+      <div id="revChart"></div>
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API_BASE = window.location.pathname.endsWith("/")
+  ? window.location.pathname.slice(0, -1)
+  : window.location.pathname;
+
+document.getElementById("openapiLink").href = API_BASE + "/openapi.json";
+
+function fmtUsd(v) {
+  return "$" + Number(v || 0).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+}
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  setTimeout(() => { t.style.display = "none"; }, 3000);
+}
+async function api(path, opts = {}) {
+  const res = await fetch(API_BASE + path, opts);
+  if (!res.ok) throw new Error("HTTP " + res.status + " on " + path);
+  return res.json();
+}
+
+async function loadAll() {
+  try {
+    const [ov, sup, exp, hum, alerts, so, rev] = await Promise.all([
+      api("/overview"),
+      api("/suppliers/kpi"),
+      api("/lots/expiry-summary"),
+      api("/humidity/status"),
+      api("/humidity/alerts"),
+      api("/orders/late?limit=12"),
+      api("/revenue/by-product"),
+    ]);
+
+    renderOverview(ov);
+    renderSuppliers(sup);
+    renderExpiry(exp);
+    renderHumidity(hum, alerts);
+    renderLateOrders(so);
+    renderRevenue(rev);
+    populateItemSelect(exp.byProduct);
+    await loadNextLot();
+  } catch (e) {
+    showToast("Error loading data: " + e.message);
+  }
+}
+
+function renderOverview(ov) {
+  document.getElementById("warehouseSub").textContent =
+    ov.warehouse + " · Snapshot Date: " + ov.snapshotDate;
+  const k = ov.kpis;
+  document.getElementById("priorityBar").innerHTML = (ov.mondayPriorities || []).map(p => `
+    <div class="priority-card p-${p.category}">
+      <span class="badge ${p.category==='HUMIDITY'?'b-red':p.category==='SUPPLIER'?'b-amber':'b-blue'}">PRIORITY ${p.priority} · ${p.category}</span>
+      <h3>${p.title}</h3>
+      <p>${p.detail}</p>
+    </div>
+  `).join("");
+
+  document.getElementById("kpiGrid").innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Supplier On-Time (OTIF)</div>
+      <div class="kpi-value" style="color:${k.overallSupplierOnTimePct < 60 ? 'var(--amber)' : 'var(--green)'}">${k.overallSupplierOnTimePct}%</div>
+      <div class="kpi-sub">Worst: ${k.worstSupplierName} (${k.worstSupplierOnTimePct}%)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Unshippable Inventory (&lt;3w)</div>
+      <div class="kpi-value" style="color:var(--red)">${k.expiringInventoryPct}%</div>
+      <div class="kpi-sub">${Number(k.unshippableUnits).toLocaleString()} units expired or &lt;21d</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Late Sales Orders</div>
+      <div class="kpi-value" style="color:var(--amber)">${Number(k.lateSalesOrders).toLocaleString()}</div>
+      <div class="kpi-sub">${k.openLateSalesOrders} currently open &amp; late</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Total Product Revenue</div>
+      <div class="kpi-value" style="color:var(--accent)">${fmtUsd(k.totalRevenueUsd)}</div>
+      <div class="kpi-sub">Holiday gift baskets (Nov 20 - Jan 31)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Humidity Alerts</div>
+      <div class="kpi-value" style="color:${k.openHumidityAlerts > 0 ? 'var(--red)' : 'var(--green)'}">${k.openHumidityAlerts}</div>
+      <div class="kpi-sub">${k.zonesInAlert} warehouse zone(s) above threshold</div>
+    </div>
+  `;
+}
+
+function renderSuppliers(sup) {
+  document.getElementById("supSummary").textContent =
+    `Overall OTIF: ${sup.overallOnTimePct}% (${sup.totalOnTime} on-time / ${sup.totalDelivered} delivered)`;
+  document.getElementById("supTableBody").innerHTML = sup.suppliers.map(s => {
+    const color = s.riskTier === "HIGH" ? "var(--red)" : s.riskTier === "MEDIUM" ? "var(--amber)" : "var(--green)";
+    const bClass = s.riskTier === "HIGH" ? "b-red" : s.riskTier === "MEDIUM" ? "b-amber" : "b-green";
+    return `<tr>
+      <td><strong>${s.supplierName}</strong><br/><span style="color:var(--muted);font-size:0.75rem">${s.supplierId}</span></td>
+      <td>${s.supplierType}</td>
+      <td>
+        <span class="bar-wrap"><span class="bar-fill" style="width:${s.onTimePct}%;background:${color}"></span></span>
+        <strong>${s.onTimePct}%</strong>
+      </td>
+      <td>${s.delivered} / <span style="color:var(--red)">${s.late} late</span></td>
+      <td>${s.avgLateDays} d</td>
+      <td>${s.inTransit}</td>
+      <td>${fmtUsd(s.poValueUsd)} <span style="color:var(--muted)">(${s.openPOs} open)</span></td>
+      <td><span class="badge ${bClass}">${s.riskTier}</span></td>
+      <td style="color:var(--muted);font-size:0.8rem">${s.recommendedAction}</td>
+    </tr>`;
+  }).join("");
+}
+
+function populateItemSelect(products) {
+  const sel = document.getElementById("itemSelect");
+  if (sel.options.length > 0) return;
+  const sorted = [...products].sort((a, b) => a.productId.localeCompare(b.productId));
+  sel.innerHTML = sorted.map(p =>
+    `<option value="${p.productId}">${p.productId} - ${p.productName}</option>`
+  ).join("");
+}
+
+async function loadNextLot() {
+  const itemId = document.getElementById("itemSelect").value || "PART001";
+  const minDays = document.getElementById("minDaysInput").value || 21;
+  const data = await api(`/lots/next-expiring/${encodeURIComponent(itemId)}?minShelfDays=${minDays}`);
+  const box = document.getElementById("nextLotResult");
+  if (data.nextLot) {
+    const l = data.nextLot;
+    box.innerHTML = `
+      <div class="lot-hero">
+        <span class="badge b-green">PACK THIS LOT FIRST (FEFO)</span>
+        <div style="font-size:1.05rem;font-weight:700;margin-top:6px">${l.productName} &middot; Lot <code>${l.lotId.slice(0,13)}...</code></div>
+        <div class="lot-meta">
+          <div><strong>Expires</strong>${(l.expirationDate || "N/A").slice(0,10)} (${l.daysUntilExpiry}d)</div>
+          <div><strong>Quantity</strong>${l.quantity} ${l.uom}</div>
+          <div><strong>Zone / Rack</strong>${l.zoneId} / ${l.rackBin}</div>
+          <div><strong>Eligible Lots</strong>${data.eligibleLotCount} shippable</div>
+        </div>
+      </div>`;
+  } else {
+    box.innerHTML = `
+      <div class="lot-hero none">
+        <span class="badge b-red">NO SHIPPABLE LOT AVAILABLE</span>
+        <p style="margin-top:6px;font-size:0.85rem">All in-stock lots for ${data.productName} are expired or expire before ${data.shippableCutoffDate}.</p>
+      </div>`;
+  }
+  const skipped = data.skippedLots || [];
+  document.getElementById("skippedLotsBody").innerHTML = skipped.length
+    ? skipped.slice(0, 6).map(s => `<tr>
+        <td><code>${s.lotId.slice(0,12)}...</code></td>
+        <td>${s.quantity}</td>
+        <td>${(s.expirationDate || "N/A").slice(0,10)}</td>
+        <td>${s.zoneId} / ${s.rackBin}</td>
+        <td><span class="badge ${s.skipReason==='EXPIRED'?'b-red':'b-amber'}">${s.skipReason}</span></td>
+      </tr>`).join("")
+    : `<tr><td colspan="5" style="color:var(--muted)">No skipped lots for this item.</td></tr>`;
+}
+
+function renderExpiry(exp) {
+  document.getElementById("expiryCutoff").textContent = "3-week cutoff: " + exp.shippableCutoffDate;
+  const rows = [
+    ["Expired (< Dec 11)", exp.buckets.expired, "var(--red)"],
+    ["Expiring < 3 Weeks (Unshippable)", exp.buckets.expiringWithin3Weeks, "var(--amber)"],
+    ["Shippable (3w to 60d)", exp.buckets.shippable3wTo60d, "var(--accent)"],
+    ["Safe (60d+)", exp.buckets.safe60dPlus, "var(--green)"],
+  ];
+  document.getElementById("expiryBuckets").innerHTML = rows.map(([label, b, col]) => {
+    const pct = exp.totalUnits ? Math.round(1000 * b.units / exp.totalUnits) / 10 : 0;
+    return `<div style="margin-bottom:8px;">
+      <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:3px;">
+        <span>${label}</span>
+        <span><strong>${b.lots}</strong> lots · <strong>${Number(b.units).toLocaleString()}</strong> units (${pct}%)</span>
+      </div>
+      <div class="gauge"><div class="gauge-fill" style="width:${pct}%;background:${col}"></div></div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("expiryProductsBody").innerHTML = exp.byProduct.slice(0, 6).map(p => `<tr>
+    <td><strong>${p.productName}</strong> <span style="color:var(--muted)">(${p.productId})</span></td>
+    <td style="color:var(--red);font-weight:600">${Number(p.unshippableUnits).toLocaleString()}</td>
+    <td style="color:var(--green)">${Number(p.shippableUnits).toLocaleString()}</td>
+    <td>${p.lotCount}</td>
+  </tr>`).join("");
+}
+
+function renderHumidity(hum, alerts) {
+  document.getElementById("zoneGrid").innerHTML = hum.zones.map(z => {
+    const col = z.status === "CRITICAL" ? "var(--red)" : z.status === "WARNING" ? "var(--amber)" : "var(--green)";
+    const bClass = z.status === "CRITICAL" ? "b-red" : z.status === "WARNING" ? "b-amber" : "b-green";
+    return `<div class="zone-card">
+      <div class="zone-top">
+        <strong>${z.zoneId}</strong>
+        <span class="badge ${bClass}">${z.status}</span>
+      </div>
+      <div style="font-size:0.84rem;color:var(--muted)">${z.name}</div>
+      <div class="zone-rh" style="color:${col}">${z.currentHumidityPct}% RH</div>
+      <div class="gauge"><div class="gauge-fill" style="width:${Math.min(100, z.currentHumidityPct)}%;background:${col}"></div></div>
+      <div style="font-size:0.77rem;color:var(--muted)">
+        Threshold: ${z.maxHumidityPct}% &middot; Dew Pt: ${z.dewPointC}&deg;C &middot; Lots: ${z.totalLots}
+      </div>
+      <div style="font-size:0.75rem;color:var(--muted);margin-top:4px">Categories: ${z.productCategories}</div>
+    </div>`;
+  }).join("");
+
+  const list = alerts.alerts || [];
+  document.getElementById("alertsFeed").innerHTML = list.length
+    ? list.map(a => `<div class="alert-item">
+        <div>
+          <span class="badge ${a.status==='closed'?'b-green':a.severity===1?'b-red':'b-amber'}">${a.status.toUpperCase()} · SEV ${a.severity}</span>
+          <strong style="margin-left:6px">${a.uid}</strong>
+          <div style="color:var(--muted);margin-top:3px">${a.description}</div>
+        </div>
+        ${a.status !== "closed"
+          ? `<button class="btn btn-sm" onclick="ackAlert('${a.uid}')">Acknowledge &amp; Close</button>`
+          : `<span style="color:var(--green);font-size:0.8rem">Closed in SCO</span>`}
+      </div>`).join("")
+    : `<div style="color:var(--muted);font-size:0.85rem">No humidity alerts active.</div>`;
+}
+
+async function ingestHumidity(mode) {
+  showToast("Ingesting " + mode + " weather feed...");
+  await api("/humidity/ingest?mode=" + encodeURIComponent(mode), { method: "POST" });
+  showToast("Weather ingested & SCO issues updated!");
+  await loadAll();
+}
+
+async function ackAlert(uid) {
+  await api("/humidity/alerts/" + encodeURIComponent(uid) + "/ack", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ comment: "Acknowledged by Sam on Monday morning via RushCommand" }),
+  });
+  showToast("Closed SCO issue " + uid);
+  await loadAll();
+}
+
+function renderLateOrders(so) {
+  document.getElementById("lateSoSummary").textContent =
+    `${so.lateSalesOrders.toLocaleString()} late / ${so.totalSalesOrders.toLocaleString()} total (${fmtUsd(so.lateOrderValueUsd)})`;
+  document.getElementById("lateSoBody").innerHTML = so.orders.slice(0, 8).map(o => `<tr>
+    <td><code>${o.orderId.slice(0,8)}...</code></td>
+    <td>${o.customerName}</td>
+    <td><span class="badge ${o.status==='Open'?'b-red':'b-amber'}">${o.status}</span></td>
+    <td>${o.requestedDeliveryDate || "-"} &rarr; ${o.committedDeliveryDate || "-"}</td>
+    <td style="color:var(--red);font-weight:600">+${o.daysLate}d</td>
+    <td>${fmtUsd(o.orderValueUsd)}</td>
+  </tr>`).join("");
+}
+
+function renderRevenue(rev) {
+  document.getElementById("revSummary").textContent = "Total: " + fmtUsd(rev.totalRevenueUsd);
+  const maxRev = Math.max(...rev.products.map(p => p.revenueUsd), 1);
+  document.getElementById("revChart").innerHTML = rev.products.map(p => {
+    const w = Math.round(100 * p.revenueUsd / maxRev);
+    return `<div style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:3px;">
+        <span><strong>${p.productName}</strong> <span style="color:var(--muted)">(${p.productId})</span></span>
+        <span><strong>${fmtUsd(p.revenueUsd)}</strong> · ${p.unitsOrdered.toLocaleString()} units (${p.sharePct}%)</span>
+      </div>
+      <div class="gauge"><div class="gauge-fill" style="width:${w}%;background:var(--accent)"></div></div>
+    </div>`;
+  }).join("");
+}
+
+loadAll();
+</script>
+</body>
+</html>
